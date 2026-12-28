@@ -47,9 +47,6 @@ if [ -x /usr/bin/zpool -a -x /usr/bin/zfs ]; then
     msg "Mounting ZFS file systems..."
     zfs mount -a -l
 
-    msg "Sharing ZFS file systems..."
-    zfs share -a
-
     # NOTE(dh): ZFS has ZVOLs, block devices on top of storage pools.
     # In theory, it would be possible to use these as devices in
     # dmraid, btrfs, LVM and so on. In practice it's unlikely that
@@ -78,3 +75,9 @@ LIBMOUNT_FORCE_MOUNT2=always mount -o remount,rw / || emergency_shell
 
 msg "Mounting all non-network filesystems..."
 mount -a -t "nosysfs,nonfs,nonfs4,nosmbfs,nocifs" -O no_netdev || emergency_shell
+
+if [ -x /usr/bin/zpool -a -x /usr/bin/zfs ]; then
+    # zfs share needs to write to /etc/exports.d
+    msg "Sharing ZFS file systems..."
+    zfs share -a
+fi
